@@ -1,5 +1,7 @@
 # Good form
 
+**[Download Good form for Android](https://github.com/gwetherholt/good-form/releases/latest)**
+
 A simple workout app for Android. It's based on the Fitness app that Lucia and Jason use in GTA 6, but for real life.
 
 I made it just for fun. It's free for anyone to use, and I don't make any money from it.
@@ -29,7 +31,7 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 
 You need Android 8 or newer.
 
-1. On your phone, download [good-form-1.6.apk](https://github.com/gwetherholt/good-form/raw/main/good-form-1.6.apk).
+1. On your phone, open the [newest release](https://github.com/gwetherholt/good-form/releases/latest) and download the file that ends in .apk.
 2. Open the file. If Android asks, allow installs from your browser or Files app.
 3. Tap **Install**, open the app and type your name.
 
