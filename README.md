@@ -29,7 +29,7 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 
 You need Android 8 or newer.
 
-1. On your phone, download [good-form-1.4.apk](https://github.com/gwetherholt/good-form/raw/main/good-form-1.4.apk).
+1. On your phone, download [good-form-1.5.apk](https://github.com/gwetherholt/good-form/raw/main/good-form-1.5.apk).
 2. Open the file. If Android asks, allow installs from your browser or Files app.
 3. Tap **Install**, open the app and type your name.
 
@@ -46,7 +46,7 @@ The app works on its own. To see each other's workouts and send challenges, one 
 
 ## Your data
 
-Your workouts are saved on your phone. If you turn on sharing, your name, workouts, reps, levels and the hat and frame you wear go to your own database. Your body weight, weight goal, dumbbell weights and picture are never shared.
+Your workouts are saved on your phone. If you turn on sharing, your name, workouts, reps, levels and the hat and frame you wear go to your own database. Your picture goes there only if you choose to show it on Together, and anyone with your pairing code can see it. Your body weight, weight goal and dumbbell weights are never shared.
 
 ## Credit
 
