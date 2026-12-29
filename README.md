@@ -23,10 +23,11 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 ## What it does
 
 - **Three things to keep up:** Strength, Cardio and Focus. Each has a level that goes up over about a week of training.
-- **Short workouts:** Strength and Cardio have three parts. Focus is one activity, like yoga, stretching or meditation.
+- **Short workouts:** Strength and Cardio have three parts. Focus is one activity, like yoga, stretching, meditation or reading.
 - **Rest days:** you get 5 a week to use on anything. Once they're gone, each one you skip loses a day. Any you don't use turn into job points or job money on Monday.
 - **Figures that show the move:** high knees, jumping jacks, mountain climbers and shadow boxing also have a tick for the pace, and a voice that counts or calls out combos.
 - **Videos and breathing:** yoga, stretching and meditation videos play inside the app, from YouTube, and you can add your own. Breathing exercises have a circle to follow.
+- **Self care:** a massage, a facial, a spa visit, a treatment, a long bath or getting your nails done counts as Focus. Your group only sees “Self care”, never which kind.
 - **Hikes:** it counts your steps and time with the phone's own step counter, even while the phone is locked.
 - **Your character:** choose skin, hair, beard, glasses, clothes and height. It does the exercises with you.
 - **Badges:** there are 24, for keeping at it and for training together. Each one unlocks a silly hat or frame.
@@ -53,15 +54,15 @@ A failed job never costs you a level or a workout. It's all pretend money, and n
 
 | Heist day | The results | Badges |
 | :---: | :---: | :---: |
-| <img src="docs/heist-day.png" width="230" alt="A gold card for The quiet yacht, with a safe and a bold way to do each part"> | <img src="docs/heist-results.png" width="230" alt="The crew in the yard behind the hideout, with a Ferris wheel they won"> | <img src="docs/badges.png" width="230" alt="The Badges page, with 14 of 24 unlocked"> |
+| <img src="docs/heist-day.png" width="230" alt="A gold card for The quiet yacht, with a safe and a bold way to do each part"> | <img src="docs/heist-results.png" width="230" alt="The crew in the yard behind the hideout, with an ice cream truck they won"> | <img src="docs/badges.png" width="230" alt="The Badges page, with 14 of 24 unlocked"> |
 
-Once a week your whole group pulls off one big job together. This one is moving forty feet of yacht across town, on wheels, without anybody noticing. It works on your own too.
+Once a week your whole group pulls off one big job together. This one is moving a forty-foot yacht across town at night without waking the neighbors. It works on your own too.
 
 1. **All week:** every workout anyone does adds a point, or two if you train with a partner. Points you've already spent still count. A page shows how your crew is doing and what the odds would be today.
 2. **Monday is heist day:** the front page gets a gold banner, and you can have a notification. The heist has a part for Strength, Cardio and Focus. You each have all day to put your points on the safe way or the bold way for each one. Bold is less likely to work, but it's worth twice as much.
 3. **Tuesday morning:** the results are in, and everyone sees how it went.
 
-You always win something for the yard behind the hideout. The more parts that work, the better it can be.
+You always win something for the yard behind the hideout. The more parts that work, the better the prize can be.
 
 ## Install it
 
