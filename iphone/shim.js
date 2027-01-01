@@ -167,6 +167,8 @@ const api=window.goodformApp={
       const m=tile(b);if(m.road.reduce((n,l)=>n+l[1].length,0)<60)throw Error('bare');put('gf-map',{id:'n'+Math.random().toString(36).slice(2,9),...m})}}:null,
   /* The home screen widget. It gets the first group only, the one the app opens in. */
   widget:N?.den?{url:()=>pair&&!cur?at(pair):'',push:j=>N.den(j),scene:(n,u)=>N.denScene(n,u),reel:(n,of,u)=>N.denReel(n,of,u),placed:()=>N.denPlaced(),can:()=>N.denCan(),pin:()=>N.denPin()}:null,
+  /* New versions of the app, which the phone fetches and installs. */
+  updates:N?.update?{get:()=>JSON.parse(N.update()),now:()=>N.updateNow(),page:()=>N.updatePage()}:null,
   video:N?.video?(id,t)=>N.video(id,t):null,
   hike:N?.hike?{get:()=>{const h=get('gf-hike',null);if(!h||!(h.t>0))return null;let steps=h.steps||0;if(h.count)try{const s=JSON.parse(N.hike());if(s.on&&s.steps>steps){steps=s.steps;put('gf-hike',{...h,steps})}}catch{}return{t:h.t,count:!!h.count,steps}},
     start:async()=>{if(api.hike.get())return;let count=N.canCount();if(count&&!N.mayCount())count=await new Promise(ok=>{api.counted=v=>{api.counted=null;ok(!!v)};N.askCount()});put('gf-hike',{t:Date.now(),count,steps:0});if(count)N.hikeStart()},

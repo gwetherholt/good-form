@@ -74,7 +74,7 @@ You need Android 8 or newer.
 2. Open the file. If Android asks, allow installs from your browser or Files app.
 3. Tap **Install**, open the app and type your name.
 
-It isn't on Google Play, so it won't update by itself. To update, download the newer file and install it over the old one.
+It isn't on Google Play, but it can keep itself up to date. The app asks once if you want automatic updates, and Android shows you a switch to allow them. After that, new versions install while you're not using the app. On some phones you tap **Update** instead. If your version is older than 3.6, download the newest file once and install it over the one you have.
 
 ### On an iPhone
 
@@ -108,6 +108,8 @@ Being in more than one group is an experimental beta. It's off until you turn it
 Your workouts are saved on your phone. If you turn on sharing, your name, workouts, reps, levels, your character and what it wears, your nickname, invites you send and what you've won on jobs, your picks and finds in the weekly heist, the things you bought for the hideout and your chat pack go to your own database. Your picture goes there only if you choose to show it on Together, and anyone with your group code can see it. Your body weight, weight goal, dumbbell weights, step counts, the points you have left, job money, what you paid for things and your trips on the map are never shared.
 
 The map starts in Miami. If you choose to use your own area, your phone asks for your rough location once and uses it to pick the map square you're in, about 10 miles wide. OpenFreeMap, which draws the square, sees which one it is. The spots on it are random places on main roads.
+
+The Android app checks this GitHub page for new versions when you open it, and once a night if automatic updates are on. Like any website, GitHub sees your phone's internet address when it does.
 
 The spoken cues use your phone's own voice.
 
