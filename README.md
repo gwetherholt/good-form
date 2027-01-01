@@ -24,6 +24,7 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 
 - **Three things to keep up:** Strength, Cardio and Focus. Each has a level that goes up over about a week of training.
 - **Short workouts:** Strength and Cardio have three parts. Focus is one activity, like yoga, stretching, meditation or reading.
+- **Sports and quick ones:** baseball, basketball, soccer, tennis, pickleball and volleyball count as Cardio. So do hikes, rowing, skating, jump rope, dog walks and farm chores. Tap what you did, and it's logged.
 - **Rest days:** you get 5 a week to use on anything. Once they're gone, each one you skip loses a day. Any you don't use turn into job points or job money on Monday.
 - **Figures that show the move:** high knees, jumping jacks, mountain climbers and shadow boxing also have a tick for the pace, and a voice that counts or calls out combos.
 - **Videos and breathing:** yoga, stretching and meditation videos play inside the app, from YouTube, and you can add your own. Breathing exercises have a circle to follow.
@@ -39,12 +40,13 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 
 | The map | A job | The hideout |
 | :---: | :---: | :---: |
-| <img src="docs/jobs.png" width="230" alt="A dark map of Miami with pink pins, under a gold card that says heist day is tomorrow"> | <img src="docs/job.png" width="230" alt="A hot pink postcard for Golf cart roundup, with a 95 percent chance and what it costs"> | <img src="docs/hideout.png" width="230" alt="Three characters in the hideout, with a neon motel sign, a fish tank and a striped rug"> |
+| <img src="docs/jobs.png" width="230" alt="A dark map of Miami with pink pins, under a gold card that says heist day is tomorrow"> | <img src="docs/job.png" width="230" alt="A hot pink postcard for Golf cart roundup, with a 95 percent chance and what it costs"> | <img src="docs/hideout.png" width="230" alt="Three characters jumping rope in the hideout at sunset"> |
 
 Every workout earns points, and you spend them on jobs. They're small, silly errands and capers set in Miami, like rounding up thirty runaway golf carts.
 
 - **The odds:** each job has a chance of success, and more points make it likelier. Some need a certain workout first.
 - **Getting there:** the jobs are pins on a map. A trip takes Cardio or Focus points, or a taxi paid for with job money. You never have to go anywhere for real.
+- **The hideout:** your characters hang out here. They dance, play catch, nap and tell bad jokes, and they do the kind of training you really did that day. They also say how many workouts they've done and how ready they are for the heist. The window keeps the time of day.
 - **What you win:** new looks for the app, costumes, sounds, nicknames, finish animations and pretend money.
 - **The shop:** job money buys cars, clothes, hair, things for the hideout, and things for your character to say.
 
@@ -94,6 +96,8 @@ One of you sets up a free Firebase Realtime Database:
 2. In the app, open **Together** and tap **Copy the rules**. Paste them on the database's **Rules** tab and publish them.
 3. Paste the database's address into the app and tap **Connect it**.
 4. Send the group code to the people you want in it. Anyone who has the code can see what everyone in the group shares, so check with the others before you add someone.
+
+Anyone in the group can remove someone, at the bottom of **Together**. Once everyone who's staying has 3.4 or newer, the group changes to a new code by itself, so the old one stops working.
 
 With the app closed, an invite can take about 15 minutes to show as a notification, and only if the other person turned those on.
 

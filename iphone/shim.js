@@ -23,9 +23,9 @@ const at=(p,x='')=>`${p.u}/pairs/${p.c}/duo${x}.json`;
 const call=async(p,x,o)=>{let r;try{r=await fetch(at(p,x),{...o,signal:AbortSignal.timeout(15000)})}catch{throw err('unavailable')}
   if([400,401,403,404].includes(r.status))throw err('invalid_argument');if(!r.ok)throw err('unavailable');return r.json()};
 /* Leaving a group takes everything of this person's out of it: their entry, their line, and invites to or from them. */
-const wipe=async(p,i,r)=>{await call(p,'/l_'+i,{method:'DELETE'}).catch(()=>{});await Promise.all(Object.keys(r||{}).filter(o=>o!==i).flatMap(o=>['/x_'+o+'_'+i,'/x_'+i+'_'+o]).map(x=>call(p,x,{method:'DELETE'}).catch(()=>{})));await call(p,'/'+i,{method:'DELETE'})};
+const wipe=async(p,i,r)=>{if(i===id)told='';for(const x of['/l_','/y_'])await call(p,x+i,{method:'DELETE'}).catch(()=>{});await Promise.all(Object.keys(r||{}).filter(o=>o!==i).flatMap(o=>['/x_'+o+'_'+i,'/x_'+i+'_'+o]).map(x=>call(p,x,{method:'DELETE'}).catch(()=>{})));await call(p,'/'+i,{method:'DELETE'})};
 const keepRaw=()=>{if(cur){const g=more.find(g=>g.id===cur);if(g){g.raw=raw;put('gf-more',more)}}else put('gf-duo',raw)};
-const read=v=>{const o={};for(const i of Object.keys(plain(v)?v:{}).slice(0,20))if(/^u_[a-z0-9]{10,40}$/.test(i))try{const d=JSON.parse(v[i]);if(plain(d))o[i]=d}catch{}return o};
+const WHO=/^u_[a-z0-9]{10,40}$/,read=v=>{const o={};for(const i of Object.keys(plain(v)?v:{}).filter(i=>WHO.test(i)).slice(0,20))try{const d=JSON.parse(v[i]);if(plain(d))o[i]=d}catch{}return o};
 const fire=()=>{for(const f of subs)f(list(raw,pair&&!fresh))};
 /* Duos: one short line per person under l_<id>, next to their own entry. Older versions skip these keys. */
 let lines={},lsubs=[];const LK=/^l_(u_[a-z0-9]{10,40})$/;
@@ -33,18 +33,62 @@ const line=(k,v,first)=>{const i=LK.exec(k)?.[1];if(!i)return false;if(v==null){
 const linesOf=v=>{for(const i in lines)if(!plain(v)||!('l_'+i in v))delete lines[i];for(const k in plain(v)?v:{})line(k,v[k],true);for(const f of lsubs)f()};
 /* A change to one person's entry arrives with its text, so there's no need to fetch everyone's again. */
 const heard=e=>{try{const{path,data}=JSON.parse(e.data),k=/^\/([a-z0-9_]+)$/.exec(path)?.[1];if(k&&line(k,data)){for(const f of lsubs)f();return}
-  if(k&&fresh&&/^u_[a-z0-9]{10,40}$/.test(k)&&k!==id){if(data===null)delete raw[k];else Object.assign(raw,read({[k]:data}));keepRaw();fire();return}}catch{}soon()};
-const pull=async()=>{const p=pair;if(!p)return;try{const all=await call(p,''),v=read(all);if(p!==pair)return;linesOf(all);raw=v;fresh=true;keepRaw();fire()}catch{}};
+  if(k&&fresh&&/^u_[a-z0-9]{10,40}$/.test(k)&&k!==id&&!out.some(x=>x.i===k)){if(data===null)delete raw[k];else Object.assign(raw,read({[k]:data}));keepRaw();fire();return}}catch{}soon()};
+/* Taking someone out of a group. They know its code, so the group moves to a new one. The old place keeps one note under z_m:
+   who is out, who did it, and the new code for each person who stays, locked so that only that person's phone can open it.
+   Each phone makes a pair of keys for this. The open half goes next to its entry under y_<id>, and the first one seen counts.
+   A phone that finds the note follows it, or forgets the group if it's the one that's out.
+   While someone who stays has a version too old for a key, the group keeps its code. z_o lists who is out, and any newer
+   phone takes them out again if they come back. Once everyone who stays has a key, the first phone to see that moves the
+   group. y and z come after u, so older versions never have to go past them. */
+const SUB=window.crypto?.subtle,EC={name:'ECDH',namedCurve:'P-256'},to64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),bytes=t=>Uint8Array.from(t,c=>c.charCodeAt(0));
+let pins=get('gf-pins',{}),key=null,told='';
+const myKey=()=>key??=(async()=>{let k=get('gf-key',null);if(!k?.p||!k.s){const g=await SUB.generateKey(EC,true,['deriveKey']);k={p:to64(await SUB.exportKey('raw',g.publicKey)),s:await SUB.exportKey('jwk',g.privateKey)};put('gf-key',k)}return{p:k.p,s:await SUB.importKey('jwk',k.s,EC,false,['deriveKey'])}})().catch(()=>{key=null;return null});
+const between=async pub=>SUB.deriveKey({name:'ECDH',public:await SUB.importKey('raw',un64(pub),EC,false,[])},(await myKey()).s,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const learn=all=>{let c=false;for(const k in plain(all)?all:{}){const i=k.slice(2);if(k[0]==='y'&&WHO.test(i)&&i!==id&&!pins[i]){const t=/^"([A-Za-z0-9+/=]{80,100})"$/.exec(all[k])?.[1];if(t){pins[i]=t;c=true}}}if(c)put('gf-pins',pins)};
+const showKey=async(p,all)=>{const k=await myKey();if(k&&all?.['y_'+id]!==JSON.stringify(k.p)&&told!==p.c){told=p.c;call(p,'/y_'+id,{method:'PUT',body:JSON.stringify(JSON.stringify(k.p))}).catch(()=>{told=''})}};
+const noteOf=t=>{try{const z=JSON.parse(t);return plain(z)&&Array.isArray(z.o)&&WHO.test(z.by)?z:null}catch{return null}};
+const outs=all=>{try{const l=JSON.parse(all?.z_o);return Array.isArray(l)?l.filter(x=>plain(x)&&WHO.test(x.i)).map(x=>({i:x.i,n:String(x.n||'').slice(0,24)})).slice(0,20):[]}catch{return[]}};let out=[];
+const follow=async(p,t,l=[])=>{if(l.some(x=>x.i===id))return{k:'out'};const z=noteOf(t);if(!z)return null;if(z.o.includes(id))return{k:'out'};const e=z.k?.[id],pub=z.by===id?(await myKey())?.p:pins[z.by];
+  if(e&&pub)try{const c=String.fromCharCode(...new Uint8Array(await SUB.decrypt({name:'AES-GCM',iv:un64(e[0]),additionalData:bytes(p.c)},await between(pub),un64(e[1]))));if(/^[a-z0-9]{32}$/.test(c))return{k:'go',c,o:z.o}}catch{}return{k:'ask'}};
+/* Point a group at its new code. p is the pair it had. */
+const repoint=(p,c)=>{p.gone=true;const g=more.find(x=>x===p);if(g){const n={...g,c};delete n.gone;more=more.map(x=>x===p?n:x);put('gf-more',more);return n}const n={u:p.u,c};put('gf-pair',n);return n};
+const settle=(p,c,o,v)=>{const mine=raw[id];live?.close();live=null;pair=repoint(p,c);raw=v;if(mine)raw[id]=mine;for(const i of o)delete raw[i];lines={};out=[];fresh=true;keepRaw();fire();listen();return mine};
+const move=async(p,f,was)=>{
+  if(f.k==='go'){const np={u:p.u,c:f.c},v=read(await call(np,''));if(p!==pair)return;const n=f.o.map(i=>was[i]?.name).filter(Boolean),own_=settle(p,f.c,f.o,v);if(own_)call(np,'/'+id,{method:'PUT',body:JSON.stringify(JSON.stringify(own_))}).catch(()=>{});
+    wipe(p,id,{}).catch(()=>{});for(const i of f.o)if(WHO.test(i))call(p,'/'+i,{method:'DELETE'}).catch(()=>{});return api.moved?.({k:'go',o:f.o,n})}
+  p.gone=true;wipe(p,id,raw).catch(()=>{});
+  if(cur){const i=cur;api.beta.go('');more=more.filter(g=>g.id!==i);put('gf-more',more);return api.moved?.(f)}
+  api.leave();const g=more.shift();if(g){put('gf-more',more);pair={u:g.u,c:g.c};raw=g.raw;put('gf-pair',pair);keepRaw();fire();listen()}else put('gf-why',f.k);api.moved?.(f)};
+/* The move itself. gone_ are the people who are out. */
+let sealing=false;const reseat=async(p,l)=>{if(sealing)throw err('moved');sealing=true;try{await reseat_(p,l)}finally{sealing=false;setTimeout(pull)}};
+const reseat_=async(p,gone_)=>{const all=await call(p,'');if(p!==pair||noteOf(all?.z_m))throw err('moved');learn(all);
+  const v=read(all),c=rand(32),np={u:p.u,c},k={},stay=Object.keys(v).filter(i=>!gone_.includes(i)),me_=await myKey(),w=(q,x,t)=>call(q,x,{method:'PUT',body:JSON.stringify(t)});for(const i of gone_)delete v[i];
+  for(const i of new Set([...stay,id])){const iv=crypto.getRandomValues(new Uint8Array(12));k[i]=[to64(iv),to64(await SUB.encrypt({name:'AES-GCM',iv,additionalData:bytes(p.c)},await between(i===id?me_.p:pins[i]),bytes(c)))]}
+  /* Everyone who stays is in the new place before the old one points to it. */
+  await Promise.all(stay.flatMap(i=>[w(np,'/'+i,all[i]),...(pins[i]?[w(np,'/y_'+i,JSON.stringify(pins[i]))]:[])]));
+  if(p!==pair||noteOf((await call(p,''))?.z_m))throw err('moved');await w(p,'/z_m',JSON.stringify({o:gone_,by:id,t:Date.now(),k}));
+  /* Two phones can do this at the same moment. The last note stands, and whoever wrote the other one follows it. */
+  await new Promise(r=>setTimeout(r,700));const z=await call(p,'').catch(()=>null);if(z&&noteOf(z.z_m)?.by!==id)throw err('moved');
+  await Promise.all(Object.keys({...all,...z}).filter(x=>x!=='z_m').map(x=>call(p,'/'+x,{method:'DELETE'}).catch(()=>call(p,'/'+x,{method:'DELETE'}).catch(()=>{}))));
+  if(p===pair){settle(p,c,gone_,v);api.moved?.({k:'self',o:gone_})}};
+const pull=async()=>{const p=pair,names={...raw};if(!p||sealing)return;try{let all=await call(p,'');if(p!==pair||sealing)return;
+  /* A new note may still be replaced by a second one, so give it a moment. */
+  if(noteOf(all?.z_m)&&Date.now()-noteOf(all.z_m).t<9e4){await new Promise(r=>setTimeout(r,1600));if(p!==pair||sealing)return;all=await call(p,'')}
+  learn(all);const l=outs(all),f=await follow(p,all?.z_m,l);if(p!==pair)return;if(f)return await move(p,f,names);showKey(p,all);const v=read(all);out=l;
+  for(const x of l)if(v[x.i]){delete v[x.i];wipe(p,x.i,{}).catch(()=>{})}
+  if(l.length&&all['y_'+id]&&Object.keys(v).every(i=>i===id||pins[i])&&!sealing){raw=v;fresh=true;keepRaw();await reseat(p,l.map(x=>x.i)).catch(()=>{});return}
+  linesOf(all);raw=v;fresh=true;keepRaw();fire()}catch{}};
 const soon=()=>{clearTimeout(wait);wait=setTimeout(pull,250)};
 const listen=()=>{live?.close();live=null;if(!pair||document.hidden)return;pull();try{live=new EventSource(at(pair));live.addEventListener('put',heard);live.addEventListener('patch',soon)}catch{}};
 document.addEventListener('visibilitychange',listen);addEventListener('online',listen);setInterval(()=>{if(!document.hidden&&live?.readyState!==1)pull()},30000);
 const duo={
   doc:i=>({get:async()=>snap(i,raw[i]),
-    set:async d=>{if(!pair)throw err('invalid_argument');const p=pair,b={...clone(d),name:api.name()};await call(p,'/'+i,{method:'PUT',body:JSON.stringify(JSON.stringify(b))});if(p===pair){raw[i]=b;keepRaw();fire()}},
+    set:async d=>{if(!pair)throw err('invalid_argument');const p=pair,b={...clone(d),name:api.name()};await call(p,'/'+i,{method:'PUT',body:JSON.stringify(JSON.stringify(b))});if(p.gone){call(p,'/'+i,{method:'DELETE'}).catch(()=>{});throw err('unavailable')}if(p===pair){raw[i]=b;keepRaw();fire()}},
     update:async()=>{throw err('invalid_argument')},
     delete:async()=>{if(pair){await wipe(pair,i,raw)}delete raw[i];keepRaw();fire()}}),
   onSnapshot:f=>{subs.push(f);setTimeout(()=>{fire();listen()});return()=>{subs=subs.filter(x=>x!==f)}}};
-const connect=async p=>{const v=read(await call(p,''));if(Object.keys(v).filter(i=>i!==id).length>7)throw err("full");pair=p;put('gf-pair',p);raw=v;fresh=true;keepRaw();fire();listen()};
+const connect=async p=>{const all=await call(p,''),v=read(all);if(noteOf(all?.z_m))throw err('old');if(outs(all).some(x=>x.i===id))throw err('out');learn(all);if(Object.keys(v).filter(i=>i!==id).length>7)throw err("full");localStorage.removeItem('gf-why');pair=p;put('gf-pair',p);raw=v;fresh=true;keepRaw();fire();listen()};
 const address=t=>{const m=/^(?:https:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app))\/?$/i.exec(String(t).trim());return m&&'https://'+m[1].toLowerCase()};
 const parse=t=>{let u,c;try{[u,c]=atob(/GF1\.([A-Za-z0-9+/=]+)/.exec(t)[1]).split('|')}catch{throw err('code')}if(address(u)!==u||!/^[a-z0-9]{32}$/.test(c))throw err('code');return{u,c}};
 /* Reads a Mapbox vector tile (protobuf) and keeps what the map draws, as whole numbers on a 560 by 560 board. */
@@ -83,7 +127,13 @@ const api=window.goodformApp={
   paired:()=>!!pair,code:()=>pair?'GF1.'+btoa(pair.u+'|'+pair.c):'',
   create:async t=>{const u=address(t);if(!u)throw err('address');await connect({u,c:rand(32)})},
   join:async t=>connect(parse(t)),
-  leave:()=>{live?.close();live=null;pair=null;raw={};lines={};fresh=false;localStorage.removeItem('gf-pair');localStorage.removeItem('gf-duo');fire()},
+  leave:()=>{live?.close();live=null;pair=null;raw={};lines={};out=[];fresh=false;localStorage.removeItem('gf-pair');localStorage.removeItem('gf-duo');fire()},
+  why:()=>get('gf-why',''),
+  /* Takes someone out. The answer says whether the group has its new code already. */
+  remove:async o=>{const p=pair;if(!p||o===id)throw err('invalid_argument');const all=await call(p,'');if(p!==pair)throw err('moved');if(noteOf(all?.z_m))throw err('moved');learn(all);
+    const l=[...outs(all).filter(x=>x.i!==o),{i:o,n:raw[o]?.name||''}];if(Object.keys(read(all)).every(i=>i===id||pins[i]||l.some(x=>x.i===i))&&await myKey()){await reseat(p,l.map(x=>x.i));return true}
+    await call(p,'/z_o',{method:'PUT',body:JSON.stringify(JSON.stringify(l))});await wipe(p,o,raw);if(p===pair){out=l;delete raw[o];delete lines[o];keepRaw();fire()}return false},
+  out:()=>out,letIn:async o=>{const p=pair,l=outs(await call(p,'')).filter(x=>x.i!==o);await call(p,'/z_o',l.length?{method:'PUT',body:JSON.stringify(JSON.stringify(l))}:{method:'DELETE'});if(p===pair)out=l},
   /* An invite also leaves a short note that only the other person's phone looks for: who asked, what for and when.
      The keys start with x so that older versions, which read the first 20 keys, never have to go past them. */
   knock:(to,k,n)=>pair?call(pair,'/x_'+to+'_'+id,{method:'PUT',body:JSON.stringify(JSON.stringify({k,n:String(n).slice(0,40),f:api.name(),t:Date.now()}))}).catch(()=>{}):null,
@@ -91,16 +141,17 @@ const api=window.goodformApp={
   live:{get:()=>lines,on:f=>{lsubs.push(f)},set:async d=>{if(!pair)throw err('invalid_argument');const v=JSON.stringify(d);await call(pair,'/l_'+id,{method:'PUT',body:JSON.stringify(v)});line('l_'+id,v)}},
   beta:{on:()=>get('gf-beta',false)===true,turn:v=>put('gf-beta',!!v),cur:()=>cur,
     list:()=>pair?[{id:'',name:'First group',n:Object.keys(cur?home.raw:raw).length},...more.map(g=>({id:g.id,name:g.name,n:Object.keys(g.id===cur?raw:g.raw).length}))]:[],
-    go:i=>{if(i===cur||i&&!more.some(g=>g.id===i))return;live?.close();live=null;keepRaw();if(!cur)home={p:pair,raw};cur=i;const g=more.find(g=>g.id===i);pair=g||home.p;raw=g?g.raw:home.raw;fresh=false;lines={};fire();listen()},
+    go:i=>{if(i===cur||i&&!more.some(g=>g.id===i))return;live?.close();live=null;keepRaw();if(!cur)home={p:pair,raw};cur=i;const g=more.find(g=>g.id===i);pair=g||home.p;raw=g?g.raw:home.raw;fresh=false;lines={};out=[];fire();listen()},
     /* A new group lives in the same database as the first, under a code of its own. */
     start:async name=>api.beta.add({u:(cur?home.p:pair).u,c:rand(32)},name),
     join:async(t,name)=>api.beta.add(parse(t),name),
-    add:async(p,name)=>{const f=cur?home.p:pair;if(!f)throw err('invalid_argument');if([f,...more].some(g=>g.c===p.c))throw err('same');if(more.length>4)throw err('many');const v=read(await call(p,''));if(Object.keys(v).filter(i=>i!==id).length>7)throw err('full');
+    add:async(p,name)=>{const f=cur?home.p:pair;if(!f)throw err('invalid_argument');if([f,...more].some(g=>g.c===p.c))throw err('same');if(more.length>4)throw err('many');const all=await call(p,''),v=read(all);if(noteOf(all?.z_m))throw err('old');if(outs(all).some(x=>x.i===id))throw err('out');learn(all);if(Object.keys(v).filter(i=>i!==id).length>7)throw err('full');
       const g={id:rand(4),u:p.u,c:p.c,name:String(name||'').trim().slice(0,24)||'Group '+(more.length+2),raw:v};more.push(g);put('gf-more',more);api.beta.go(g.id);return g.id},
     drop:async i=>{const g=more.find(g=>g.id===i);if(!g)return;await wipe(g,id,i===cur?raw:g.raw);if(cur===i)api.beta.go('');more=more.filter(x=>x!==g);put('gf-more',more)},
     own:i=>{const o=i===cur?raw:i?more.find(g=>g.id===i)?.raw:home?.raw;return o?.[id]&&clone(o[id])},
     /* This person's own entry in a group that isn't on screen. */
-    put:async(i,d)=>{const g=i?more.find(g=>g.id===i):null,p=g||home?.p;if(!p||i===cur)return;const b={...clone(d),name:api.name()};await call(p,'/'+id,{method:'PUT',body:JSON.stringify(JSON.stringify(b))});
+    put:async(i,d)=>{let g=i?more.find(g=>g.id===i):null,p=g||home?.p;if(!p||i===cur)return;
+      const f=await follow(p,await call(p,'/z_m'),outs({z_o:await call(p,'/z_o')}));if(f){if(f.k!=='go'||i===cur)return;const n=repoint(p,f.c);if(g)g=n;else home.p=n;p=n;api.moved?.({k:'quiet'})}const b={...clone(d),name:api.name()};await call(p,'/'+id,{method:'PUT',body:JSON.stringify(JSON.stringify(b))});
       if(i===cur)raw[id]=b;else if(g)g.raw[id]=b;else home.raw[id]=b;if(g)put('gf-more',more);else put('gf-duo',i===cur?raw:home.raw)}},
   share:t=>N?N.share(t):WEB?WEB.share(t):navigator.clipboard?.writeText(t),copy:t=>N?N.copy(t):navigator.clipboard?.writeText(t),
   plan:N?.plan?p=>N.plan(p):null,say:N?.say?t=>N.say(String(t)):WEB?.say||null,web:!!WEB,mayNotify:()=>!!N?.mayNotify(),settings:()=>N?.settings(),
