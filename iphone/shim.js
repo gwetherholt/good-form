@@ -170,9 +170,11 @@ const api=window.goodformApp={
   /* New versions of the app, which the phone fetches and installs. */
   updates:N?.update?{get:()=>JSON.parse(N.update()),now:()=>N.updateNow(),page:()=>N.updatePage()}:null,
   video:N?.video?(id,t)=>N.video(id,t):null,
-  hike:N?.hike?{get:()=>{const h=get('gf-hike',null);if(!h||!(h.t>0))return null;let steps=h.steps||0;if(h.count)try{const s=JSON.parse(N.hike());if(s.on&&s.steps>steps){steps=s.steps;put('gf-hike',{...h,steps})}}catch{}return{t:h.t,count:!!h.count,steps}},
-    start:async()=>{if(api.hike.get())return;let count=N.canCount();if(count&&!N.mayCount())count=await new Promise(ok=>{api.counted=v=>{api.counted=null;ok(!!v)};N.askCount()});put('gf-hike',{t:Date.now(),count,steps:0});if(count)N.hikeStart()},
-    end:()=>{const h=api.hike.get();localStorage.removeItem('gf-hike');N.hikeEnd();return h},able:()=>N.canCount(),settings:()=>N.appSettings()}:null,
+  /* Hikes. The phone counts the steps, leaves out stops and drives, and ends a hike that's over. An iPhone only keeps time. */
+  hike:N?.hike||WEB?{get:()=>{const h=get('gf-hike',null);if(!h||!(h.t>0))return null;const o={t:h.t,count:!!h.count,steps:h.steps||0,seen:typeof h.seen==='string'?h.seen:''};if(h.count)try{const s=JSON.parse(N.hike());if(h.more>Date.now()-5e3)delete s.ended;if(s.on||s.ended){o.steps=s.steps;for(const k of['ms','stop','ended','cut'])if(s[k])o[k]=s[k];if(s.ms===0)o.ms=0}if(o.steps!==h.steps)put('gf-hike',{...h,steps:o.steps})}catch{}return o},
+    start:async()=>{const was=api.hike.get();if(was&&!was.ended)return;let count=!!N&&N.canCount();if(count&&!N.mayCount())count=await new Promise(ok=>{api.counted=v=>{api.counted=null;ok(!!v)};N.askCount()});put('gf-hike',{t:Date.now(),count,steps:0});if(count)N.hikeStart()},
+    seen:i=>{const h=get('gf-hike',null);if(h)put('gf-hike',{...h,seen:i})},more:()=>{const h=get('gf-hike',null);if(h){delete h.seen;put('gf-hike',{...h,more:Date.now()})}N?.hikeMore?.()},
+    end:()=>{const h=api.hike.get();localStorage.removeItem('gf-hike');N?.hikeEnd();return h},able:()=>!!N&&N.canCount(),settings:()=>N?.appSettings()}:null,
   back:()=>{if(!document.querySelector('#won')?.hidden){document.querySelector('#won [data-shut]')?.click();return true}const h=location.hash;if(!h||h==='#home')return false;const b=document.querySelector('#app a.back,#app [data-w=quit]');if(b)b.click();else location.hash='home';return true}};
 if(N)Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{N.keepOn(true);return{release:async()=>N.keepOn(false)}}}});
 window.claude={use:async n=>n==='db'?{collection:p=>p==='duo'?duo:own(p)}:n==='user'?{id:async()=>id,isOwner:async()=>true,profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:i===id?api.name():raw[i]?.name||''}]))}:null};

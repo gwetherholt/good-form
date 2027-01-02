@@ -29,7 +29,7 @@ I made it just for fun. It's free for anyone to use, and I don't make any money 
 - **Figures that show the move:** high knees, jumping jacks, mountain climbers and shadow boxing also have a tick for the pace, and a voice that counts or calls out combos.
 - **Videos and breathing:** yoga, stretching and meditation videos play inside the app, from YouTube, and you can add your own. Breathing exercises have a circle to follow.
 - **Self care:** a massage, a facial, a spa visit, a treatment, a long bath or getting your nails done counts as Focus. Your group only sees “Self care”, never which kind.
-- **Hikes:** it counts your steps and time with the phone's own step counter, even while the phone is locked.
+- **Hikes:** pick Hike in Cardio's list, and it counts your steps and time with the phone's own step counter, even while the phone is locked. Long stops don't count. If you drive off without finishing, it ends the hike where you stopped walking.
 - **Your character:** choose skin, hair, beard, glasses, clothes and height. It does the exercises with you.
 - **Badges:** there are 24, for keeping at it and for training together. Each one unlocks a silly hat or frame.
 - **Reminders:** in the morning when it's time to train, and in the evening if skipping would cost you a day. The app asks once if you want these.
